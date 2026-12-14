@@ -15,6 +15,7 @@ const blink = keyframes`
   50% { opacity: 0.9; }
 `;
 
+const CONTACT_ID = "contact-destination";
 const PIXEL_COUNT = 180;
 const DAY_GREY = "#9AA0A8";
 const DAY_SIZE_SCALE = 3;
@@ -84,6 +85,7 @@ const SectionStars: FC<Props> = ({ withShips = true }) => {
     let frame = 0;
     let lastProgress = -1;
     let lastVisible: boolean | undefined;
+    let lastPastMidContact: boolean | undefined;
     const update = () => {
       frame = 0;
       const root = rootRef.current;
@@ -106,7 +108,17 @@ const SectionStars: FC<Props> = ({ withShips = true }) => {
       const inSections = top < window.innerHeight * 0.5;
       if (inSections !== lastVisible) {
         lastVisible = inSections;
-        root.style.setProperty("--sputnik-opacity", inSections ? "1" : "0");
+        root.style.setProperty("--ships-opacity", inSections ? "1" : "0");
+      }
+      const contact = document
+        .getElementById(CONTACT_ID)
+        ?.getBoundingClientRect();
+      const pastMidContact =
+        !!contact &&
+        contact.top + contact.height / 2 < window.innerHeight * 0.5;
+      if (pastMidContact !== lastPastMidContact) {
+        lastPastMidContact = pastMidContact;
+        root.style.setProperty("--sputnik-opacity", pastMidContact ? "1" : "0");
       }
     };
     const onScroll = () => {
@@ -191,15 +203,35 @@ const SectionStars: FC<Props> = ({ withShips = true }) => {
             position: "fixed",
             inset: 0,
             overflow: "hidden",
-            opacity: "var(--sputnik-opacity, 0)",
+            opacity: "var(--ships-opacity, 0)",
             transition: "opacity 0.6s ease",
             "& svg": { filter: isDarkMode ? NIGHT_OUTLINE : DAY_OUTLINE },
             "@media (prefers-reduced-motion: reduce)": { display: "none" },
           }}
         >
-          <DockingSoyuz />
-          <SputnikFlight />
-          <SoyuzHail />
+          <Box
+            data-space-layer
+            sx={{
+              position: "absolute",
+              inset: 0,
+              opacity: "calc(1 - var(--sputnik-opacity, 0))",
+              transition: "opacity 0.6s ease",
+            }}
+          >
+            <DockingSoyuz />
+            <SoyuzHail />
+          </Box>
+          <Box
+            data-space-layer
+            sx={{
+              position: "absolute",
+              inset: 0,
+              opacity: "var(--sputnik-opacity, 0)",
+              transition: "opacity 0.6s ease",
+            }}
+          >
+            <SputnikFlight />
+          </Box>
         </Box>
       )}
       {withShips && <SpacePopup />}
