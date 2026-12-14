@@ -36,8 +36,8 @@ interface Beep {
 const PASS = 210_000;
 const WAIT = 45_000;
 const TOTAL = PASS + WAIT;
-const BAND_TOP = 0.8;
-const BAND_BOTTOM = 0.9;
+const BAND_TOP = 0.24;
+const BAND_BOTTOM = 0.36;
 const LAUNCH_X = 0.1;
 const LAUNCH_CHECK_MS = 500;
 
